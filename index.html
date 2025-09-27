@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bách Khoa Thư Toàn Diện về Ung Thư Vú</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js for interactivity -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Three.js for 3D model -->
+    <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.150.1/examples/jsm/"
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #334155; /* slate-700 */
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0; /* slate-200 */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569; /* slate-600 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1e293b; /* slate-800 */
+        }
+
+        /* Hero section animated gradient */
+        .animated-gradient {
+            background: linear-gradient(-45deg, #1e3a8a, #3b82f6, #ec4899, #f472b6);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Scroll-in animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Accordion icon transition */
+        .accordion-icon {
+            transition: transform 0.3s ease-in-out;
+        }
+        [aria-expanded="true"] .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Custom card styling */
+        .info-card {
+            background-color: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0; /* slate-200 */
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            transition: all 0.3s ease;
+        }
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.07);
+        }
+        
+        /* Modal backdrop */
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+        }
+        
+        .nav-link {
+            @apply p-2 rounded-md hover:bg-blue-100 hover:text-blue-700 transition-colors whitespace-nowrap;
+        }
+    </style>
+</head>
+
+<body x-data="{ isModalOpen: false, currentModal: null }">
+
+    <!-- WATERMARK -->
+    <div class="fixed inset-0 flex items-center justify-center z-[9999] pointer-events-none select-none">
+        <span class="text-6xl md:text-8xl lg:text-9xl font-black text-slate-200 opacity-40 rotate-[-30deg]">TEAMDRCAT</span>
+    </div>
+
+    <!-- HERO SECTION -->
+    <header class="relative w-full h-screen text-white overflow-hidden">
+        <div class="absolute inset-0 animated-gradient"></div>
+        <div id="3d-canvas-container" class="absolute inset-0 opacity-20"></div>
+        <div class="relative z-10 flex flex-col items-center justify-center h-full text-center px-4">
+            <div class="bg-black bg-opacity-30 p-8 rounded-2xl backdrop-blur-sm">
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold mb-4 tracking-tight">Bách Khoa Thư Ung Thư Vú</h1>
+                <p class="text-lg md:text-xl max-w-3xl mx-auto text-slate-200">
+                    Một tài nguyên y khoa toàn diện, chi tiết và tương tác, được biên soạn từ các tài liệu chuyên ngành.
+                </p>
+            </div>
+            <a href="#dich-te-hoc" class="absolute bottom-10 animate-bounce">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <!-- STICKY NAVIGATION -->
+    <nav x-data="{ visible: false }" @scroll.window="visible = window.scrollY > window.innerHeight - 100" 
+         class="sticky top-0 z-40 transition-all duration-300"
+         :class="{ 'opacity-100 translate-y-0': visible, 'opacity-0 -translate-y-full': !visible }">
+        <div class="container mx-auto px-4">
+            <div class="bg-white/80 backdrop-blur-lg rounded-xl shadow-lg my-4 p-2">
+                <div class="flex items-center justify-center space-x-1 md:space-x-4 text-sm md:text-base font-semibold text-slate-600 overflow-x-auto">
+                    <a href="#dich-te-hoc" class="nav-link">Dịch Tễ</a>
+                    <a href="#yeu-to-nguy-co" class="nav-link">Nguy Cơ</a>
+                    <a href="#giai-phau-benh" class="nav-link">GP Bệnh</a>
+                    <a href="#chan-doan" class="nav-link">Chẩn Đoán</a>
+                    <a href="#phan-loai" class="nav-link">Phân Loại</a>
+                    <a href="#dieu-tri" class="nav-link">Điều Trị</a>
+                    <a href="#tam-soat" class="nav-link">Tầm Soát</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container mx-auto px-4 py-8 md:py-16">
+        <div class="space-y-8">
+            <!-- Accordion Item: Dịch Tễ Học -->
+            <div id="dich-te-hoc" x-data="{ open: true }" class="info-card reveal">
+                <button @click="open = !open" class="w-full flex justify-between items-center p-6 text-left">
+                    <div class="flex items-center">
+                        <i data-lucide="bar-chart-3" class="w-8 h-8 mr-4 text-blue-600"></i>
+                        <h2 class="text-2xl font-bold text-slate-800">I. Dịch Tễ Học và Tần Suất</h2>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-6 h-6 accordion-icon text-slate-500" :aria-expanded="open.toString()"></i>
+                </button>
+                <div x-show="open" x-collapse>
+                    <div class="px-6 pb-6 pt-2">
+                        <ul class="space-y-4 text-slate-600">
+                            <li class="flex items-start"><i data-lucide="globe-2" class="w-5 h-5 mr-3 mt-1 text-pink-500 shrink-0"></i><div><strong>Tần suất Toàn cầu:</strong> Là ung thư thường gặp nhất ở phụ nữ và là nguyên nhân tử vong do ung thư đứng hàng thứ hai sau ung thư phổi.</div></li>
+                            <li class="flex items-start"><i data-lucide="trending-up" class="w-5 h-5 mr-3 mt-1 text-pink-500 shrink-0"></i><div><strong>Tỷ lệ mắc:</strong> Khoảng 60-70/100,000 dân/năm ở các nước công nghiệp. Tại châu Á, đây là ung thư có tỷ lệ mắc mới cao nhất.</div></li>
+                            <li class="flex items-start"><i data-lucide="map-pin" class="w-5 h-5 mr-3 mt-1 text-pink-500 shrink-0"></i><div><strong>Tại Việt Nam:</strong> Ở phía Bắc, tỷ lệ tử vong do ung thư vú cao hơn ung thư cổ tử cung. Ở phía Nam thì ngược lại.</div></li>
+                            <li class="flex items-start"><i data-lucide="user-check" class="w-5 h-5 mr-3 mt-1 text-pink-500 shrink-0"></i><div><strong>Tuổi mắc:</strong> Nguy cơ tăng nhanh từ 40 tuổi, với độ tuổi trung bình là 50-60. Biểu đồ tại Việt Nam cho thấy tỷ lệ mắc cao nhất ở nhóm 50-59 tuổi.</div></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accordion Item: Yếu Tố Nguy Cơ -->
+            <div id="yeu-to-nguy-co" x-data="{ open: false }" class="info-card reveal">
+                <button @click="open = !open" class="w-full flex justify-between items-center p-6 text-left">
+                    <div class="flex items-center">
+                        <i data-lucide="shield-alert" class="w-8 h-8 mr-4 text-blue-600"></i>
+                        <h2 class="text-2xl font-bold text-slate-800">II. Yếu Tố Nguy Cơ</h2>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-6 h-6 accordion-icon text-slate-500" :aria-expanded="open.toString()"></i>
+                </button>
+                <div x-show="open" x-collapse>
+                    <div class="px-6 pb-6 pt-2 grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2 text-slate-700 flex items-center"><i data-lucide="dna" class="w-5 h-5 mr-2 text-indigo-500"></i>Di truyền và Gia đình</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-600">
+                                <li><strong>Tiền sử gia đình:</strong> Có mẹ hoặc chị em bị ung thư vú, đặc biệt trước tuổi mãn kinh.</li>
+                                <li><strong>Đột biến gen:</strong> Khoảng 5% các trường hợp liên quan đến đột biến gen di truyền như <strong>BRCA1 và BRCA2</strong>.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2 text-slate-700 flex items-center"><i data-lucide="calendar-heart" class="w-5 h-5 mr-2 text-red-500"></i>Nội tiết và Sinh sản</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-600">
+                                <li>Chưa sinh con (nulliparity).</li>
+                                <li>Có thai lần đầu muộn (>30 tuổi).</li>
+                                <li>Có kinh sớm (<12 tuổi) và mãn kinh muộn (>50 tuổi).</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2 text-slate-700 flex items-center"><i data-lucide="file-text" class="w-5 h-5 mr-2 text-green-500"></i>Tiền sử bệnh lý</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-600">
+                                <li>Tiền sử cá nhân đã bị ung thư vú một bên.</li>
+                                <li>Tiền sử ung thư nội mạc tử cung, buồng trứng.</li>
+                                <li>Bệnh vú lành tính có tăng sinh không điển hình.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2 text-slate-700 flex items-center"><i data-lucide="activity" class="w-5 h-5 mr-2 text-yellow-500"></i>Lối sống và Môi trường</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-600">
+                                <li>Béo phì, đặc biệt sau mãn kinh.</li>
+                                <li>Sử dụng liệu pháp hormone thay thế (HRT).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accordion Item: Giải Phẫu Bệnh -->
+            <div id="giai-phau-benh" x-data="{ open: false }" class="info-card reveal">
+                <button @click="open = !open" class="w-full flex justify-between items-center p-6 text-left">
+                    <div class="flex items-center">
+                        <i data-lucide="microscope" class="w-8 h-8 mr-4 text-blue-600"></i>
+                        <h2 class="text-2xl font-bold text-slate-800">III. Giải Phẫu Bệnh và Tiến Triển</h2>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-6 h-6 accordion-icon text-slate-500" :aria-expanded="open.toString()"></i>
+                </button>
+                <div x-show="open" x-collapse>
+                    <div class="px-6 pb-6 pt-2 space-y-6">
+                        <div class="p-4 border rounded-lg bg-slate-50">
+                            <h4 class="font-semibold text-lg text-slate-700">Các loại chính</h4>
+                            <p class="mt-2 text-slate-600"><strong>Ung thư tại chỗ (In situ):</strong> Tế bào ung thư chưa xâm lấn màng đáy. Gồm DCIS và LCIS.</p>
+                            <p class="mt-2 text-slate-600"><strong>Ung thư xâm lấn:</strong> Tế bào ung thư đã vượt qua màng đáy. Phổ biến nhất là IDC (~80%) và ILC (~10-15%).</p>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2 text-slate-700">Tiến triển và Lan tràn</h3>
+                            <ul class="list-disc list-inside space-y-3 text-slate-600">
+                                <li><strong>Vị trí:</strong> Thường gặp nhất ở góc phần tư trên ngoài (~50%).</li>
+                                <li><strong>Tiến triển tại chỗ:</strong> Khối u lớn dần, xâm lấn các cấu trúc lân cận như da (gây co kéo do xâm lấn dây chằng Cooper) và thành ngực.</li>
+                                <li><strong>Đường lan tràn chính:</strong> Chủ yếu là theo <strong>đường bạch huyết</strong> đến các hạch vùng (hạch nách), sau đó theo <strong>đường máu</strong> để di căn xa.</li>
+                                <li><strong>Di căn xa:</strong> Các vị trí thường gặp nhất là <strong>xương, phổi, và gan</strong>.</li>
+                                <li><strong>Sự phụ thuộc Hormone:</strong> Ung thư vú được xem là bệnh phụ thuộc hormone. Các khối u có thụ thể Estrogen (ER) và Progesterone (PR) dương tính sẽ đáp ứng với liệu pháp nội tiết.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Accordion Item: Chẩn Đoán -->
+            <div id="chan-doan" x-data="{ open: false }" class="info-card reveal">
+                <button @click="open = !open" class="w-full flex justify-between items-center p-6 text-left">
+                    <div class="flex items-center">
+                        <i data-lucide="stethoscope" class="w-8 h-8 mr-4 text-blue-600"></i>
+                        <h2 class="text-2xl font-bold text-slate-800">IV. Chẩn Đoán</h2>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-6 h-6 accordion-icon text-slate-500" :aria-expanded="open.toString()"></i>
+                </button>
+                <div x-show="open" x-collapse>
+                    <div class="px-6 pb-6 pt-2 space-y-6">
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2 text-slate-700">Lâm sàng</h3>
+                            <p class="text-slate-600">80% các trường hợp đến khám do bệnh nhân tự phát hiện khối u. Các dấu hiệu bao gồm: khối u cứng, co kéo da/núm vú, dấu hiệu da cam, loét, tiết dịch núm vú, hạch nách.</p>
+                        </div>
+                         <div>
+                            <h3 class="font-semibold text-lg mb-2 text-slate-700">Các hình thái lâm sàng đặc biệt</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-600">
+                                <li><strong>Bệnh Paget:</strong> Tổn thương dạng chàm ở núm vú.</li>
+                                <li><strong>Ung thư vú thể viêm (IBC):</strong> Vú sưng, nóng, đỏ, đau, tiến triển nhanh.</li>
+                                <li><strong>Dạng tiềm ẩn:</strong> Không sờ thấy, chỉ phát hiện qua hình ảnh học.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2 text-slate-700">Cận lâm sàng</h3>
+                            <div class="space-y-3">
+                                <p><strong>X-quang vú (Mammography):</strong> Dấu hiệu ác tính gồm khối u hình gai đá, bờ không đều, cụm vi vôi hóa nhỏ. Sử dụng hệ thống phân loại BI-RADS.</p>
+                                 <button @click="isModalOpen = true; currentModal = 'birads'" class="inline-flex items-center px-4 py-2 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors">
+                                    <i data-lucide="book-open" class="w-4 h-4 mr-2"></i>Xem phân loại BI-RADS
+                                </button>
+                                <p><strong>Siêu âm:</strong> Giúp phân biệt nang và khối đặc, đánh giá hạch, hữu ích ở vú đặc.</p>
+                                <p><strong>Sinh thiết:</strong> Là <strong>tiêu chuẩn vàng</strong>. Sinh thiết lõi (Core Biopsy) được ưu tiên để có chẩn đoán mô bệnh học và xét nghiệm thụ thể.</p>
+                                <p><strong>Phát hiện di căn:</strong> Dùng CT, xạ hình xương, và xét nghiệm máu (CA 15-3).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accordion Item: Phân Loại & Tiên lượng -->
+            <div id="phan-loai" x-data="{ open: false }" class="info-card reveal">
+                 <button @click="open = !open" class="w-full flex justify-between items-center p-6 text-left">
+                    <div class="flex items-center">
+                        <i data-lucide="clipboard-list" class="w-8 h-8 mr-4 text-blue-600"></i>
+                        <h2 class="text-2xl font-bold text-slate-800">V. Phân loại & Tiên lượng</h2>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-6 h-6 accordion-icon text-slate-500" :aria-expanded="open.toString()"></i>
+                </button>
+                <div x-show="open" x-collapse>
+                    <div class="px-6 pb-6 pt-2 space-y-6">
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2 text-slate-700">Hệ thống TNM</h3>
+                            <p class="text-slate-600 mb-2">Phân loại dựa trên Kích thước khối u (T), Di căn hạch (N), và Di căn xa (M).</p>
+                             <button @click="isModalOpen = true; currentModal = 'tnm'" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                <i data-lucide="maximize-2" class="w-4 h-4 mr-2"></i>Xem chi tiết phân loại TNM
+                            </button>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2 text-slate-700">Phân loại Pha Tiến Triển (PEV)</h3>
+                             <ul class="list-disc list-inside space-y-2 text-slate-600">
+                                <li><strong>PEV0:</strong> Khối u không tiến triển.</li>
+                                <li><strong>PEV1:</strong> Khối u tăng gấp đôi thể tích trong 3 tháng.</li>
+                                <li><strong>PEV2:</strong> Khối u có dấu hiệu viêm da.</li>
+                                <li><strong>PEV3:</strong> Ung thư vú thể viêm, chiếm > 2/3 vú.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-lg mb-2 text-slate-700">Yếu tố tiên lượng</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-600">
+                                <li><strong>Tình trạng di căn hạch:</strong> Yếu tố tiên lượng độc lập quan trọng nhất.</li>
+                                <li><strong>Kích thước khối u</strong> và <strong>Độ biệt hóa tế bào (Grade)</strong>.</li>
+                                <li><strong>Tình trạng thụ thể:</strong> ER/PR dương tính (tiên lượng tốt hơn), HER2 dương tính (tiên lượng xấu hơn nếu không điều trị đích).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accordion Item: Điều Trị -->
+            <div id="dieu-tri" x-data="{ open: false }" class="info-card reveal">
+                <button @click="open = !open" class="w-full flex justify-between items-center p-6 text-left">
+                    <div class="flex items-center">
+                        <i data-lucide="syringe" class="w-8 h-8 mr-4 text-blue-600"></i>
+                        <h2 class="text-2xl font-bold text-slate-800">VI. Điều Trị</h2>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-6 h-6 accordion-icon text-slate-500" :aria-expanded="open.toString()"></i>
+                </button>
+                <div x-show="open" x-collapse>
+                    <div class="px-6 pb-6 pt-2 space-y-8">
+                        <!-- Principles Section -->
+                        <div class="p-4 border-l-4 border-blue-500 bg-blue-50 rounded-r-lg">
+                            <h3 class="font-bold text-lg text-blue-800 flex items-center"><i data-lucide="compass" class="w-6 h-6 mr-3"></i>Nguyên Tắc và Luồng Điều Trị</h3>
+                            <p class="mt-2 text-slate-700">Ung thư vú được xem là một <strong>bệnh toàn thân</strong>, do đó chiến lược điều trị là <strong>đa mô thức</strong>, kết hợp nhiều phương pháp để kiểm soát bệnh tại chỗ, tại vùng và toàn thân. Luồng điều trị điển hình:</p>
+                            <div class="mt-4 flex flex-col md:flex-row items-center justify-between space-y-2 md:space-y-0 md:space-x-2 text-sm text-center">
+                                <span class="font-semibold p-2 bg-slate-200 rounded-md">Chẩn đoán & Staging</span>
+                                <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400"></i>
+                                <span class="font-semibold p-2 bg-slate-200 rounded-md">Hội chẩn đa chuyên khoa</span>
+                                <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400"></i>
+                                <span class="font-semibold p-2 bg-yellow-200 rounded-md">Điều trị toàn thân trước (Tân bổ trợ) (Nếu có chỉ định)</span>
+                                <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400"></i>
+                                <span class="font-semibold p-2 bg-pink-200 rounded-md">Điều trị tại chỗ/vùng (Phẫu thuật +/- Xạ trị)</span>
+                                <i data-lucide="arrow-right" class="w-5 h-5 text-slate-400"></i>
+                                <span class="font-semibold p-2 bg-green-200 rounded-md">Điều trị toàn thân sau (Bổ trợ)</span>
+                            </div>
+                        </div>
+
+                        <!-- Local/Regional Treatment -->
+                        <div>
+                            <h3 class="font-semibold text-xl mb-4 text-slate-800">1. Điều trị tại chỗ và tại vùng</h3>
+                            <div class="space-y-4">
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg text-slate-700 flex items-center"><i data-lucide="scalpel" class="w-5 h-5 mr-2 text-red-500"></i>Phẫu thuật</h4>
+                                    <ul class="mt-2 list-disc list-inside space-y-2 text-slate-600">
+                                        <li><strong>Phẫu thuật bảo tồn vú (Lumpectomy):</strong> Cắt bỏ khối u và một phần mô lành xung quanh. Thường đi kèm xạ trị bổ trợ.</li>
+                                        <li><strong>Phẫu thuật cắt bỏ vú (Mastectomy):</strong> Cắt bỏ toàn bộ tuyến vú. Các phương pháp lịch sử bao gồm:
+                                            <ul class="list-['-_'] list-inside ml-6 mt-1">
+                                                <li><strong>Phẫu thuật Patey:</strong> Cắt bỏ vú, nạo hạch, bảo tồn cơ ngực lớn.</li>
+                                                <li><strong>Phẫu thuật Halsted:</strong> Cắt bỏ vú, nạo hạch, và cả cơ ngực lớn (hiện nay ít dùng).</li>
+                                            </ul>
+                                        </li>
+                                        <li><strong>Phẫu thuật hạch nách:</strong>
+                                            <ul class="list-['-_'] list-inside ml-6 mt-1">
+                                                <li><strong>Sinh thiết hạch cửa (Sentinel Node Biopsy):</strong> Lấy 1-3 hạch đầu tiên để kiểm tra. Nếu âm tính, không cần nạo hạch thêm.</li>
+                                                <li><strong>Nạo vét hạch nách (Axillary Dissection):</strong> Lấy bỏ hầu hết các hạch ở nách khi có di căn đã xác định.</li>
+                                            </ul>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg text-slate-700 flex items-center"><i data-lucide="radiation" class="w-5 h-5 mr-2 text-yellow-500"></i>Tia xạ (Xạ trị)</h4>
+                                    <ul class="mt-2 list-disc list-inside space-y-2 text-slate-600">
+                                        <li><strong>Mục đích:</strong> Giảm nguy cơ tái phát tại chỗ và tại vùng sau phẫu thuật.</li>
+                                        <li><strong>Các chỉ định chính:</strong>
+                                            <ul class="list-['-_'] list-inside ml-6 mt-1">
+                                                <li>Xạ trị toàn bộ vú sau phẫu thuật bảo tồn.</li>
+                                                <li>Xạ trị thành ngực sau phẫu thuật cắt vú (nếu u > 5cm hoặc có di căn hạch).</li>
+                                                <li>Xạ trị vào các vùng hạch (hạch nách, chuỗi hạch vú trong, chuỗi hạch thượng đòn) nếu có nguy cơ cao.</li>
+                                            </ul>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Systemic Treatment -->
+                        <div>
+                            <h3 class="font-semibold text-xl mb-4 text-slate-800">2. Điều trị toàn thân</h3>
+                            <div class="space-y-4">
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg text-slate-700 flex items-center"><i data-lucide="flask-conical" class="w-5 h-5 mr-2 text-indigo-500"></i>Hóa trị liệu</h4>
+                                    <p class="mt-2 text-slate-600"><strong>Mục đích:</strong> Tiêu diệt các tế bào ung thư đã lan tràn ra khỏi vú (vi di căn).</p>
+                                    <ul class="mt-2 list-disc list-inside space-y-2 text-slate-600">
+                                        <li><strong>Tân bổ trợ (Neoadjuvant):</strong> Dùng trước phẫu thuật cho các khối u lớn/thể viêm/HER2+/TNBC để giảm kích thước u và đánh giá đáp ứng thuốc.</li>
+                                        <li><strong>Bổ trợ (Adjuvant):</strong> Dùng sau phẫu thuật khi có nguy cơ tái phát cao.</li>
+                                        <li><strong>Các thuốc được đề cập:</strong> Endoxan (Cyclophosphamide), 5FU, Methotrexate, và Anthracyclines (ví dụ: Doxorubicin).</li>
+                                    </ul>
+                                </div>
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg text-slate-700 flex items-center"><i data-lucide="key-round" class="w-5 h-5 mr-2 text-green-500"></i>Liệu pháp nội tiết (Hormone Therapy)</h4>
+                                    <p class="mt-2 text-slate-600"><strong>Chỉ định:</strong> Cho các khối u có thụ thể nội tiết dương tính (ER+ và/hoặc PR+).</p>
+                                    <ul class="mt-2 list-disc list-inside space-y-2 text-slate-600">
+                                        <li><strong>Nguyên tắc:</strong> Giảm ảnh hưởng của estrogen lên các tế bào ung thư.</li>
+                                        <li><strong>Các loại thuốc:</strong>
+                                            <ul class="list-['-_'] list-inside ml-6 mt-1">
+                                                <li><strong>Kháng estrogen (vd: Tamoxifen):</strong> Ức chế sự gắn của Estrogen vào thụ thể trên tế bào u.</li>
+                                                <li><strong>Ức chế Aromatase (vd: Letrozole, Anastrozole):</strong> Giảm sản xuất estrogen ở phụ nữ sau mãn kinh.</li>
+                                            </ul>
+                                        </li>
+                                        <li><strong>Cắt bỏ hai buồng trứng:</strong> Một phương pháp loại bỏ nguồn sản xuất estrogen ở phụ nữ trước mãn kinh.</li>
+                                    </ul>
+                                </div>
+                                 <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg text-slate-700 flex items-center"><i data-lucide="target" class="w-5 h-5 mr-2 text-purple-500"></i>Liệu pháp nhắm trúng đích (Targeted Therapy)</h4>
+                                     <p class="mt-2 text-slate-600"><strong>Chỉ định:</strong> Cho các khối u có biểu hiện quá mức protein HER2 (HER2 dương tính).</p>
+                                     <ul class="mt-2 list-disc list-inside space-y-2 text-slate-600">
+                                         <li><strong>Cơ chế:</strong> Các kháng thể đơn dòng tấn công đặc hiệu vào protein HER2 trên bề mặt tế bào ung thư, ức chế sự phát triển của chúng.</li>
+                                         <li><strong>Thuốc tiêu biểu:</strong> Trastuzumab (Herceptin).</li>
+                                     </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Accordion Item: Tầm Soát -->
+            <div id="tam-soat" x-data="{ open: false }" class="info-card reveal">
+                <button @click="open = !open" class="w-full flex justify-between items-center p-6 text-left">
+                    <div class="flex items-center">
+                        <i data-lucide="search-check" class="w-8 h-8 mr-4 text-blue-600"></i>
+                        <h2 class="text-2xl font-bold text-slate-800">VII. Tầm Soát</h2>
+                    </div>
+                    <i data-lucide="chevron-down" class="w-6 h-6 accordion-icon text-slate-500" :aria-expanded="open.toString()"></i>
+                </button>
+                <div x-show="open" x-collapse>
+                     <div class="px-6 pb-6 pt-2 space-y-4">
+                        <p class="text-slate-600">Mục tiêu là phát hiện bệnh ở giai đoạn sớm khi chưa có triệu chứng, giúp tăng hiệu quả điều trị. "Sàng lọc kết hợp 3 phương pháp" (khám lâm sàng, hình ảnh học, sinh thiết) cho độ chính xác chẩn đoán tới 99%.</p>
+                        <div class="p-4 border rounded-lg bg-slate-50">
+                            <h4 class="font-semibold text-md text-slate-700 flex items-center"><i data-lucide="hand" class="w-5 h-5 mr-2"></i>Khám vú</h4>
+                            <p class="text-sm text-slate-600 mt-1"><strong>Tự khám vú (BSE):</strong> Hàng tháng, sau sạch kinh 5-7 ngày. <br><strong>Khám lâm sàng (CBE):</strong> Thực hiện bởi nhân viên y tế.</p>
+                        </div>
+                        <div class="p-4 border rounded-lg bg-slate-50">
+                            <h4 class="font-semibold text-md text-slate-700 flex items-center"><i data-lucide="film" class="w-5 h-5 mr-2"></i>X-quang vú (Mammography)</h4>
+                            <p class="text-sm text-slate-600 mt-1">Phương pháp sàng lọc chính, khuyến cáo định kỳ cho phụ nữ từ 40-50 tuổi trở lên.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+    
+    <!-- MODALS -->
+    <!-- TNM Modal -->
+    <div x-show="isModalOpen && currentModal === 'tnm'" @click.away="isModalOpen = false"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop"
+         x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" style="display: none;">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+             x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95">
+            <div class="sticky top-0 bg-white p-6 border-b flex justify-between items-center">
+                <h3 class="text-2xl font-bold text-slate-800">Chi tiết Phân loại TNM</h3>
+                <button @click="isModalOpen = false" class="text-slate-500 hover:text-slate-800">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="space-y-4">
+                    <h4 class="font-bold text-xl text-blue-700 border-b-2 border-blue-200 pb-2">T - Khối u nguyên phát</h4>
+                    <div class="text-slate-600 space-y-3">
+                        <p><strong>TX:</strong> Không đánh giá được</p>
+                        <p><strong>T0:</strong> Không có bằng chứng u</p>
+                        <p><strong>Tis:</strong> Ung thư tại chỗ</p>
+                        <p><strong>T1:</strong> U ≤ 2 cm</p>
+                        <p><strong>T2:</strong> U > 2 cm nhưng ≤ 5 cm</p>
+                        <p><strong>T3:</strong> U > 5 cm</p>
+                        <p><strong>T4:</strong> U mọi kích thước xâm lấn da/thành ngực, IBC</p>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <h4 class="font-bold text-xl text-pink-700 border-b-2 border-pink-200 pb-2">N - Hạch vùng</h4>
+                     <div class="text-slate-600 space-y-3">
+                        <p><strong>NX:</strong> Không đánh giá được</p>
+                        <p><strong>N0:</strong> Không di căn hạch</p>
+                        <p><strong>N1:</strong> Di căn hạch nách, di động</p>
+                        <p><strong>N2:</strong> Di căn hạch nách, dính</p>
+                        <p><strong>N3:</strong> Di căn hạch dưới/trên đòn, vú trong</p>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <h4 class="font-bold text-xl text-indigo-700 border-b-2 border-indigo-200 pb-2">M - Di căn xa</h4>
+                    <div class="text-slate-600 space-y-3">
+                        <p><strong>M0:</strong> Không có di căn xa</p>
+                        <p><strong>M1:</strong> Có di căn xa</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BI-RADS Modal -->
+    <div x-show="isModalOpen && currentModal === 'birads'" @click.away="isModalOpen = false"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop"
+         x-transition:enter="ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+         x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" style="display: none;">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95">
+            <div class="sticky top-0 bg-white p-6 border-b flex justify-between items-center">
+                <h3 class="text-2xl font-bold text-slate-800">Phân loại BI-RADS (X-quang vú)</h3>
+                <button @click="isModalOpen = false" class="text-slate-500 hover:text-slate-800">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="p-6 md:p-8">
+                <ul class="space-y-4">
+                    <li class="p-3 rounded-lg bg-gray-100"><strong>BI-RADS 0:</strong> Đánh giá chưa đầy đủ, cần thêm chẩn đoán hình ảnh.</li>
+                    <li class="p-3 rounded-lg bg-green-100 text-green-800"><strong>BI-RADS 1:</strong> Bình thường.</li>
+                    <li class="p-3 rounded-lg bg-green-100 text-green-800"><strong>BI-RADS 2:</strong> Bất thường lành tính.</li>
+                    <li class="p-3 rounded-lg bg-yellow-100 text-yellow-800"><strong>BI-RADS 3:</strong> Có khả năng lành tính (>98%), cần theo dõi thêm trong thời gian ngắn.</li>
+                    <li class="p-3 rounded-lg bg-orange-100 text-orange-800"><strong>BI-RADS 4:</strong> Nghi ngờ ác tính (4A: thấp, 4B: trung bình, 4C: cao). Cần sinh thiết.</li>
+                    <li class="p-3 rounded-lg bg-red-100 text-red-800"><strong>BI-RADS 5:</strong> Rất nghi ngờ ác tính (>95%). Cần sinh thiết.</li>
+                    <li class="p-3 rounded-lg bg-blue-100 text-blue-800"><strong>BI-RADS 6:</strong> Ác tính đã được xác định qua sinh thiết.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- FOOTER -->
+    <footer class="bg-slate-800 text-slate-300 py-8">
+        <div class="container mx-auto text-center px-4">
+            <p class="font-bold">Dữ liệu được biên soạn và tổng hợp bởi TEAMDRCAT dựa trên kiến thức chuẩn Y Hà Nội và các Hướng dẫn Y Khoa cập nhật</p>
+        </div>
+    </footer>
+
+
+    <script type="module">
+        import * as THREE from 'three';
+        // --- 3D Scene Setup ---
+        const container = document.getElementById('3d-canvas-container');
+        if (container) {
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+            camera.position.z = 5;
+
+            // --- Create a DNA-like structure ---
+            const points = [];
+            const height = 7;
+            const turns = 3.5;
+            const radius = 1;
+
+            for (let i = 0; i <= 100; i++) {
+                const t = (i / 100);
+                const angle = t * Math.PI * 2 * turns;
+                const y = (t - 0.5) * height;
+                points.push(new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius));
+            }
+            const curve1 = new THREE.CatmullRomCurve3(points);
+
+            const points2 = points.map(p => new THREE.Vector3(-p.x, p.y, -p.z));
+            const curve2 = new THREE.CatmullRomCurve3(points2);
+
+            const tubeGeometry = new THREE.TubeGeometry(curve1, 64, 0.05, 8, false);
+            const tubeGeometry2 = new THREE.TubeGeometry(curve2, 64, 0.05, 8, false);
+            
+            const material = new THREE.MeshStandardMaterial({ 
+                color: 0xffffff, 
+                emissive: 0xec4899, 
+                emissiveIntensity: 0.5,
+                metalness: 0.8,
+                roughness: 0.2 
+            });
+
+            const strand1 = new THREE.Mesh(tubeGeometry, material);
+            const strand2 = new THREE.Mesh(tubeGeometry2, material);
+            
+            const rungGeometry = new THREE.CylinderGeometry(0.02, 0.02, radius * 2, 8);
+            const rungMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0xffffff,
+                emissive: 0x3b82f6,
+                emissiveIntensity: 0.4,
+                metalness: 0.5,
+                roughness: 0.5
+            });
+            
+            const dnaGroup = new THREE.Group();
+            dnaGroup.add(strand1, strand2);
+            
+            for (let i = 5; i < 100; i += 10) {
+                const point1 = curve1.getPoint(i / 100);
+                const point2 = curve2.getPoint(i / 100);
+                const rung = new THREE.Mesh(rungGeometry, rungMaterial);
+                rung.position.copy(point1.clone().add(point2).multiplyScalar(0.5));
+                rung.lookAt(point2);
+                rung.rotateX(Math.PI / 2);
+                dnaGroup.add(rung);
+            }
+            
+            scene.add(dnaGroup);
+
+            // --- Lighting ---
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0xffffff, 1);
+            pointLight.position.set(5, 5, 5);
+            scene.add(pointLight);
+
+            // --- Animation Loop ---
+            function animate() {
+                requestAnimationFrame(animate);
+                dnaGroup.rotation.y += 0.002;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // --- Handle window resize ---
+            window.addEventListener('resize', () => {
+                if (container.clientWidth > 0 && container.clientHeight > 0) {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+            });
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Initialize Lucide Icons ---
+            lucide.createIcons();
+    
+            // --- Scroll Reveal Animation ---
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+    
+            document.querySelectorAll('.reveal').forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+
+</body>
+</html>
+
